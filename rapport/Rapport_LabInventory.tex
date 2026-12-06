@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{cmap}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{babel}
+\babelprovide[main,import]{french}
+\usepackage[a4paper,left=27mm,right=25mm,top=26mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{graphicx,xcolor,booktabs,tabularx,array,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{rapport/figures/}}
+
+% Mentions de couverture. Laisser une valeur vide pour conserver un champ à renseigner.
+\newcommand*{\Auteur}{}
+\newcommand*{\Etablissement}{}
+\newcommand*{\Formation}{}
+\newcommand*{\Enseignant}{}
+\newcommand{\Module}{Cloud Computing}
+\newcommand{\DateRapport}{Décembre 2026}
+
+\definecolor{Encre}{HTML}{1D2A36}
+\hypersetup{pdftitle={LabInventory -- Conception et validation d'une application de gestion du matériel de laboratoire},
+  pdfauthor={\Auteur}, pdflang={fr-FR}}
+\renewcommand{\contentsname}{Table des matières}
+\renewcommand{\refname}{Références bibliographiques}
+\renewcommand{\figurename}{Figure}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.31}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape LabInventory}
+\fancyhead[R]{\small\itshape Rapport de projet}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\mention}[1]{\if\relax\expandafter\detokenize\expandafter{#1}\relax
+  \rule{52mm}{0.3pt}\else #1\fi}
+\newcommand{\schemafigure}[4]{%
+  \par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[width=#2]{#1.pdf}\par\smallskip
+  \refstepcounter{figure}\label{#3}%
+  {\small\textbf{Figure~\thefigure.} #4\par}
+  \end{minipage}\par\smallskip}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+\color{Encre}
+\vspace*{7mm}
+\ifx\Etablissement\empty
+  {\large\bfseries Module de \Module\par}
+\else
+  {\large\bfseries \Etablissement\par}
+  \vspace{4mm}{\normalsize Module de \Module\par}
+\fi
+\ifx\Formation\empty\else
+  \vspace{3mm}{\normalsize \Formation\par}
+\fi
+\vfill
+
+{\sffamily\small\textls[180]{RAPPORT DE PROJET}\par}
+\vspace{7mm}
+\rule{0.91\textwidth}{0.6pt}\par
+\vspace{8mm}
+{\fontsize{32}{37}\selectfont\bfseries Conception et validation\par
+de LabInventory\par}
+\vspace{6mm}
+{\large Gestion du matériel de laboratoire et persistance des données\par
+dans une architecture cloud\par}
+\vspace{8mm}
+\rule{0.91\textwidth}{0.6pt}\par
+\vfill
+
+\noindent\begin{minipage}[t]{0.42\textwidth}
+\raggedright\textbf{Présenté par}\par\vspace{3mm}
+\mention{\Auteur}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}
+\raggedright\textbf{Enseignant responsable}\par\vspace{3mm}
+\mention{\Enseignant}
+\end{minipage}
+\par
+\ifx\Etablissement\empty
+  \vspace{7mm}\noindent\begin{minipage}[t]{0.42\textwidth}
+    \raggedright\textbf{Établissement}\par\vspace{3mm}\mention{\Etablissement}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.42\textwidth}
+    \raggedright\textbf{Formation}\par\vspace{3mm}\mention{\Formation}
+  \end{minipage}\par
+\fi
+\vspace{14mm}
+{\normalsize\DateRapport\par}
+\vspace*{7mm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\section*{Résumé}
+LabInventory est une application de gestion du matériel de laboratoire conçue pour étudier l’indépendance entre le déploiement du logiciel et la conservation des données. Le travail a consisté à raccorder une interface React existante à une API Flask, à structurer les données dans une base SQL et à préparer leur hébergement sur Azure App Service Linux F1 et Azure SQL Database dans le cadre de leurs offres gratuites.
+
+La méthode de validation combine des tests d’intégration de l’API et un essai de remplacement de l’application. Deux instances extraites de la même archive ont ouvert successivement un fichier SQLite commun. La seconde a retrouvé l’identifiant et l’état d’un équipement créé lors du premier essai, ainsi que son intervention et les préférences enregistrées. Six tests d’API ont par ailleurs réussi. L’expérience établit la persistance locale dans les conditions testées. La connectivité à Azure SQL et la persistance après un redéploiement App Service demeurent à vérifier sur un abonnement éligible.
+
+\noindent\textbf{Mots-clés} — persistance des données, inventaire, informatique en nuage, services gérés, Azure.
+
+\vspace{6mm}
+\tableofcontents
+
+\clearpage
+\pagenumbering{arabic}
+\section{Introduction}
+
+\subsection{Contexte et problématique}
+Un laboratoire doit pouvoir identifier ses appareils, connaître leur état avant utilisation et retrouver les interventions réalisées. Lorsque ces informations figurent uniquement dans l’interface ou dans l’état d’un processus, elles risquent de disparaître au redémarrage. Le problème étudié est celui du maintien des données métier lors du remplacement de l’application.
+
+\begin{quote}
+\itshape Comment déployer et mettre à jour une application d’inventaire dans les limites des offres gratuites d’Azure tout en conservant les fiches et l’historique dans un stockage indépendant de l’hébergement applicatif ?
+\end{quote}
+
+\subsection{Objectifs et critères d’acceptation}
+Le périmètre principal couvre la création d’un équipement, la mise à jour de son état et la relecture de la même fiche après remplacement du code. Les écrans de catégories, de maintenance, d’historique et de paramètres ont également été reliés au stockage. Ces fonctions fournissent des données associées permettant de tester la persistance au-delà d’un enregistrement isolé.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{0.09\linewidth}L{0.30\linewidth}Y@{}}
+\toprule
+\textbf{Réf.} & \textbf{Exigence} & \textbf{Critère observable} \\
+\midrule
+E1 & Créer un équipement & L’API retourne un identifiant et la fiche réapparaît dans l’inventaire. \\
+E2 & Modifier et tracer son état & La fiche restitue le nouvel état et l’historique enregistre la modification. \\
+E3 & Préserver les données & Après remplacement des fichiers et ouverture d’une nouvelle interface, l’identifiant et les valeurs sauvegardées sont retrouvés. \\
+E4 & Héberger dans les offres gratuites & Le plan App Service indique F1 et Azure SQL indique une offre gratuite avec suspension au dépassement du quota. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Démarche}
+Le rapport présente d’abord la conception et les règles de gestion, puis le protocole et les résultats expérimentaux. Le scénario Azure est ensuite détaillé sous la forme d’une procédure de recette. Cette distinction permet d’attribuer chaque résultat à son environnement d’exécution.
+
+\clearpage
+\section{Conception de l’architecture}
+
+\subsection{Choix de services gérés}
+Le modèle PaaS, décrit dans la classification du NIST, permet de déployer une application sur une plateforme dont le fournisseur administre l’infrastructure sous-jacente \cite{nist}. LabInventory applique ce principe avec deux services. App Service héberge le code web et Azure SQL Database prend en charge le moteur relationnel et son stockage. La base a son propre cycle de vie. Une mise à jour du code réutilise sa chaîne de connexion et n’emporte aucune copie du fichier de données.
+
+La figure~\ref{fig:architecture} représente l’environnement prévu. React et Flask sont distribués ensemble sur le même hôte. Le navigateur accède aux fichiers compilés et à l’API JSON par HTTPS. Seul le serveur applicatif ouvre la connexion à Azure SQL, par ODBC avec chiffrement TLS. Le déploiement des dépendances Python repose sur l’automatisation App Service \cite{pythonazure}.
+
+\schemafigure{architecture}{\linewidth}{fig:architecture}{Architecture cible et protocoles entre les composants.}
+
+\subsection{Rôle de l’environnement local}
+SQLite fournit un moteur SQL accessible dans un fichier local. Il permet d’installer le projet et de reproduire les tests avec les mêmes routes Flask, les mêmes contrats JSON et le même modèle fonctionnel de données. Azure SQL utilise un pilote et des mécanismes transactionnels différents. La validation locale ne couvre donc ni les particularités du moteur distant ni le comportement réseau de la plateforme.
+
+\subsection{Justification du découpage}
+L’intégration du frontend et de l’API dans une seule archive maintient une origine web commune et simplifie la publication. Le découpage entre l’application et la base conserve la propriété centrale du projet. Il permet de remplacer l’artefact exécutable pendant que le stockage demeure en place. La configuration de connexion est injectée par l’environnement d’exécution. Lorsqu’App Service est détecté, l’absence de cette configuration fait échouer le démarrage pour éviter l’utilisation involontaire d’une base locale.
+
+\clearpage
+\section{Modèle de données et traitement des opérations}
+
+\subsection{Structure et liens logiques}
+La base contient cinq tables. La table \code{equipment} enregistre l’identifiant, le nom, l’emplacement, la date d’acquisition et l’état de chaque équipement. Les tables \code{categories}, \code{maintenance} et \code{activities} représentent respectivement le classement, les interventions et le journal. La table \code{settings} contient une ligne pour les préférences partagées. La figure~\ref{fig:modele} présente les associations utilisées par l’application.
+
+\schemafigure{modele}{0.75\linewidth}{fig:modele}{Modèle logique simplifié. Les liaisons en pointillé sont gérées par l’application.}
+
+La fiche conserve le libellé de sa catégorie. Un renommage répercute le nouveau libellé et une suppression conserve celui qui figure déjà sur les appareils. Les interventions et les événements restent lisibles après suppression d’un équipement. Une intervention garde son identifiant d’équipement et le nom enregistré. Ce modèle privilégie la conservation du contexte historique et s’appuie sur les règles de l’API pour gérer ces associations.
+
+\subsection{Écriture transactionnelle}
+Le parcours de création commence par \code{POST /api/equipment}. Le serveur valide les champs, génère un identifiant et enregistre la fiche avec son événement de création. Pour un changement d’état, \code{PATCH /api/equipment/\{id\}/status} valide la valeur demandée puis enregistre, dans une même transaction, le nouvel état et l’entrée d’historique. Une demande répétée avec l’état courant ne produit pas de nouvel événement. Les états permis sont \emph{Disponible}, \emph{En utilisation}, \emph{En maintenance} et \emph{Hors service}.
+
+En local, SQLite utilise une transaction d’écriture explicite. L’adaptateur Azure SQL prévoit un verrou transactionnel partagé pour les lectures et exclusif pour les écritures, via \code{sp\_getapplock} \cite{applock}. Cette synchronisation vise à maintenir la cohérence des opérations portant sur plusieurs tables, au prix d’une sérialisation des écritures.
+
+\clearpage
+\section{Méthodologie de validation}
+
+\subsection{Hypothèse et variables}
+L’hypothèse soumise à l’essai est la suivante. Si les fichiers de l’application sont remplacés et que la nouvelle instance pointe vers la même base, alors l’identifiant de la fiche et son état sauvegardé restent identiques. La variable manipulée est le répertoire depuis lequel l’application est exécutée. Le fichier de données est maintenu constant. Les observations portent sur les valeurs récupérées et affichées après réouverture de l’interface.
+
+\subsection{Instruments et protocole}
+La suite d’intégration utilise le client de test Flask pour envoyer des requêtes à l’application et examiner les réponses sans ouvrir de serveur TCP \cite{flasktest}. Le scénario d’interface exécute le bundle React dans jsdom. Chaque copie de l’application lit et écrit par l’intermédiaire de Flask. L’archive est extraite deux fois dans des répertoires distincts, comme l’illustre la figure~\ref{fig:persistance}.
+
+\schemafigure{persistance}{\linewidth}{fig:persistance}{Expérience locale. Les deux copies de l’application utilisent le même fichier de données.}
+
+\begin{enumerate}
+  \item Depuis le répertoire A, créer la fiche \emph{Analyseur UI}, relever son identifiant et affecter l’état \emph{En maintenance}.
+  \item Enregistrer une intervention, la marquer comme terminée et sauvegarder des préférences d’affichage.
+  \item Fermer l’interface de test, extraire de nouveau l’archive dans le répertoire B et exécuter cette copie avec le même chemin SQLite.
+  \item Vérifier la fiche par son identifiant, son état, l’intervention enregistrée et les paramètres restitués.
+\end{enumerate}
+
+\subsection{Conditions d’interprétation}
+L’utilisation de deux copies d’une même archive permet d’isoler l’effet du remplacement des fichiers. Elle ne simule pas un changement de schéma entre deux versions. Le fichier SQLite demeure explicitement accessible et les essais n’introduisent ni panne du stockage ni modification des paramètres de connexion. Le protocole mesure la conservation des données, pas la tolérance aux pannes.
+
+\clearpage
+\section{Résultats expérimentaux}
+
+\subsection{Tests d’intégration de l’API}
+Les six essais automatisés ont réussi avec SQLite. Le test de concurrence soumet huit créations et vérifie huit identifiants distincts, ainsi que la présence des huit fiches et des huit événements correspondants. Le test d’entrées invalides vérifie le refus d’une date impossible, d’un champ invalide et d’un état inconnu. Il vérifie également la stabilité du journal lorsqu’un état déjà appliqué est redemandé.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{0.32\linewidth}Y L{0.14\linewidth}@{}}
+\toprule
+\textbf{Cas} & \textbf{Assertion contrôlée} & \textbf{Résultat} \\
+\midrule
+Fiche d’équipement & Relecture après réouverture, modification et suppression. & Réussi \\
+Catégories & Propagation du renommage et conservation de la fiche après suppression de la catégorie. & Réussi \\
+Maintenance & Conservation de l’intervention après suppression de la fiche. & Réussi \\
+Saisie et répétition & Rejet des valeurs invalides et absence de doublon d’historique. & Réussi \\
+Initialisation et paramètres & Base vide à la demande et préférences conservées à la réouverture. & Réussi \\
+Créations concurrentes & Huit identifiants distincts et écritures correspondantes présentes. & Réussi \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Persistance et traçabilité des exigences}
+La seconde copie a restitué les observations ci-dessous. La comparaison porte sur la fiche \emph{Analyseur UI}, créée spécifiquement pendant l’essai.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{0.22\linewidth}Y Y@{}}
+\toprule
+\textbf{Observation} & \textbf{Valeur sauvegardée en A} & \textbf{Valeur retrouvée en B} \\
+\midrule
+Identifiant de la fiche & Identifiant attribué à la création & Identifiant identique \\
+État de l’équipement & En maintenance & En maintenance \\
+État de l’intervention & Terminée & Terminée \\
+Paramètres & Format ISO, rappels et vue compacte désactivés & Préférences identiques \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Un test d’API distinct a retrouvé les événements de création, de changement d’état et de modification, associés au même équipement, après réouverture de la base par une nouvelle instance Flask. L’ensemble des essais satisfait E1 et E2 et fournit une preuve de E3 dans l’environnement SQLite. E4 et la transposition de E3 à l’environnement Azure restent à valider. Les données de démonstration initiales ne suffisent pas à produire ce résultat, puisque la fiche contrôlée est créée pendant l’essai.
+
+La vérification TypeScript, la compilation de production Vite, la vérification syntaxique des scripts et le contrôle d’intégrité de l’archive ZIP ont aussi réussi. Ces contrôles portent sur la construction du livrable et complètent les essais fonctionnels.
+
+\clearpage
+\section{Déploiement cible et recette Azure}
+
+\subsection{Configuration et maîtrise des coûts}
+La documentation Microsoft indique 60 minutes de temps CPU par jour pour App Service Linux F1 \cite{appservice}. L’offre gratuite Azure SQL Database prévoit un quota mensuel de 100\,000 vCore-secondes et des plafonds de 32 Go chacun pour les données et les sauvegardes \cite{sqlfree}. Le paramètre de dépassement \code{AutoPause} suspend l’accès jusqu’au renouvellement de l’allocation mensuelle si le quota est épuisé. Une mise en veille liée à l’inactivité peut également retarder la première connexion. Le choix de la région et de l’abonnement doit être contrôlé avant la création des ressources.
+
+\subsection{Livraison et procédure de recette}
+Le script \code{scripts/deploy.sh} interroge le plan de l’application et s’arrête si le niveau diffère de F1. Il construit l’archive et la publie avec le mécanisme ZIP d’App Service \cite{zipazure}. Le réglage de l’offre SQL et du comportement en fin de quota doit être contrôlé lors du provisionnement. La chaîne de connexion est configurée dans App Service et les règles réseau de SQL autorisent les adresses sortantes de l’application.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L{0.32\linewidth}Y@{}}
+\toprule
+\textbf{Étape} & \textbf{Preuve à relever lors de la recette} \\
+\midrule
+Vérifier les ressources & Plan F1, offre SQL gratuite et comportement \code{AutoPause}. \\
+Vérifier la connexion & Réponse HTTP 200 de \code{/api/health} avec le moteur \code{azure-sql}. \\
+Préparer le contrôle & Créer une fiche de démonstration et relever son identifiant, son état modifié et les événements associés. \\
+Redéployer l’application & Relancer le script sur le même hôte, avec la même base SQL. Relever la réussite du déploiement. \\
+Comparer après déploiement & Retrouver les valeurs prélevées dans une nouvelle session du navigateur. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le dossier comprend les scripts, l’archive et les instructions de provisionnement. Aucun abonnement Azure n’a été utilisé lors des essais. La recette ci-dessus spécifie donc les mesures à produire sur le service distant.
+
+\clearpage
+\section{Discussion et conclusion}
+
+\subsection{Portée et limites de la validation}
+L’expérience locale sépare effectivement le stockage de la copie du logiciel en cours d’exécution. La relecture de l’identifiant et de l’état, complétée par la vérification de l’intervention et des paramètres, constitue une preuve reproductible de persistance dans le scénario étudié. La réouverture de l’interface réduit le risque de confondre les données enregistrées avec des valeurs maintenues en mémoire côté client.
+
+La validité de l’expérience dépend du maintien d’un point d’accès à la même base et d’un modèle de données compatible entre les deux exécutions. Les résultats ne permettent pas de mesurer la disponibilité sous les quotas Azure, les délais de reprise de la base, le comportement du pilote ODBC sur App Service ou la conservation des enregistrements après une migration de schéma. Le DOM simulé couvre les interactions testées. Le rendu dans un navigateur complet reste à vérifier.
+
+\subsection{Conditions d’usage}
+La version livrée correspond à une preuve de concept. L’espace est partagé et l’application ne gère ni comptes individuels ni rôles. La journalisation décrit les opérations réalisées sans identifier un utilisateur authentifié. Pour un usage avec des données réelles de laboratoire, la conception devrait prévoir un contrôle d’accès, une stratégie de sauvegarde et des migrations versionnées. Ces éléments se situent hors du périmètre expérimental présenté.
+
+\subsection{Conclusion}
+La réponse à la problématique repose sur un découpage entre l’artefact applicatif, remplaçable, et la base de données, conservée. Le parcours d’inventaire et le test à deux copies montrent le fonctionnement de ce principe en local. App Service F1 et l’offre Azure SQL définissent la transposition visée vers des services gérés. La vérification de bout en bout sur ces services constitue l’étape restante pour conclure sur la démonstration cloud.
+
+\clearpage
+\section*{Annexe — Reproduction locale}
+\phantomsection
+\addcontentsline{toc}{section}{Annexe — Reproduction locale}
+Depuis la racine du projet, avec Python~3.10 ou plus récent, Node.js~22.12 ou plus récent et pnpm~10.34.3.
+
+\begin{verbatim}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+(cd frontend && pnpm install --frozen-lockfile && pnpm build)
+python -m unittest discover -s tests -v
+python -m flask --app app run --port 8000
+\end{verbatim}
+
+L’application s’ouvre à l’adresse \url{http://127.0.0.1:8000}. Le fichier SQLite est enregistré par défaut dans \code{instance/labinventory.sqlite3}. Pour rejouer l’expérience à deux copies, utiliser un autre terminal avec l’environnement Python activé et les utilitaires \code{zip} et \code{unzip}. Le scénario jsdom a été exécuté avec Node.js 22.23.1.
+
+\begin{verbatim}
+bash scripts/package.sh
+test_tools=$(mktemp -d)
+npm install --prefix "$test_tools" jsdom@29.1.1
+NODE_PATH="$test_tools/node_modules" PYTHON=python node tests/ui_smoke.cjs
+\end{verbatim}
+
+\phantomsection
+\addcontentsline{toc}{section}{Références bibliographiques}
+\begin{thebibliography}{9}\small
+\bibitem{nist} Mell, P. et Grance, T. (2011). \emph{The NIST Definition of Cloud Computing}. NIST Special Publication 800-145. \href{https://doi.org/10.6028/NIST.SP.800-145}{DOI~10.6028/NIST.SP.800-145}.
+\bibitem{pythonazure} Microsoft Learn. \href{https://learn.microsoft.com/en-us/azure/app-service/configure-language-python}{\emph{Configure a Linux Python app for Azure App Service}}.
+\bibitem{applock} Microsoft Learn. \href{https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-getapplock-transact-sql?view=sql-server-ver17}{\emph{sys.sp\_getapplock (Transact-SQL)}}.
+\bibitem{flasktest} Pallets. \href{https://flask.palletsprojects.com/en/stable/testing/}{\emph{Testing Flask Applications}}. Documentation Flask.
+\bibitem{appservice} Microsoft Azure. \href{https://azure.microsoft.com/en-us/pricing/details/app-service/linux/}{\emph{Azure App Service on Linux pricing}}.
+\bibitem{sqlfree} Microsoft Learn. \href{https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier?view=azuresql}{\emph{Build and test apps with the Azure SQL Database free tier}}.
+\bibitem{zipazure} Microsoft Learn. \href{https://learn.microsoft.com/en-us/azure/app-service/deploy-zip}{\emph{Deploy files to Azure App Service}}.
+\end{thebibliography}
+\noindent{\small Documentation en ligne consultée le 5 décembre 2026.}
+
+\end{document}

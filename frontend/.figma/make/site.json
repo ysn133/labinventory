@@ -1,0 +1,11 @@
+{
+  "title": "LabInventory",
+  "description": "Gérez le matériel de laboratoire universitaire en suivant les équipements, leur disponibilité et leur état, avec recherche, filtres et mises à jour rapides.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

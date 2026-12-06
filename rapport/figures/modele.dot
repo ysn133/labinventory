@@ -1,0 +1,21 @@
+digraph Modele {
+  graph [rankdir=TB, bgcolor=transparent, pad=0.10, nodesep=0.33, ranksep=0.46,
+         fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", fillcolor="#f1f4f6", color="#546474",
+        fontname="DejaVu Sans", fontsize=11, fontcolor="#182836", margin="0.16,0.10"];
+  edge [style=dashed, color="#546474", fontcolor="#263846", fontname="DejaVu Sans",
+        fontsize=10, arrowsize=0.62];
+  categories [label=<<B>categories</B><BR/><FONT POINT-SIZE="10">id · name</FONT>>];
+  equipment [label=<<B>equipment</B><BR/><FONT POINT-SIZE="10">id · category · status</FONT>>, fillcolor="#e5edf3"];
+  maintenance [label=<<B>maintenance</B><BR/><FONT POINT-SIZE="10">id · equipmentId · status</FONT>>];
+  activities [label=<<B>activities</B><BR/><FONT POINT-SIZE="10">id · equipmentId facultatif</FONT>>];
+  settings [label=<<B>settings</B><BR/><FONT POINT-SIZE="10">id = 1 · préférences partagées</FONT>>];
+  { rank=same; categories; settings; }
+  { rank=same; maintenance; activities; }
+  equipment -> categories [label="par libellé", constraint=false];
+  categories -> equipment [style=invis];
+  maintenance -> equipment [label="par identifiant", constraint=false];
+  activities -> equipment [label="par identifiant", constraint=false];
+  equipment -> maintenance [style=invis];
+  equipment -> activities [style=invis];
+}

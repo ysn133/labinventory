@@ -1,0 +1,13 @@
+digraph Persistance {
+  graph [rankdir=LR, bgcolor=transparent, pad=0.12, nodesep=0.32, ranksep=0.30,
+         fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", fillcolor="#f1f4f6", color="#546474",
+        fontname="DejaVu Sans", fontsize=11, fontcolor="#182836", margin="0.14,0.12"];
+  edge [color="#546474", fontcolor="#263846", fontname="DejaVu Sans", fontsize=10,
+        arrowsize=0.68];
+  a [label=<<B>1. Répertoire A</B><BR/><FONT POINT-SIZE="10">Création et changement<BR/>d’état de la fiche</FONT>>];
+  db [shape=cylinder, fillcolor="#e5edf3", label=<<B>2. Fichier SQLite</B><BR/><FONT POINT-SIZE="10">Même fichier pour<BR/>les deux exécutions</FONT>>];
+  b [label=<<B>3. Répertoire B</B><BR/><FONT POINT-SIZE="10">Relecture de la fiche<BR/>et comparaison</FONT>>];
+  a -> db [label="écriture"];
+  db -> b [label="lecture"];
+}

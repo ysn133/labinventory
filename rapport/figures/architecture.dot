@@ -1,0 +1,19 @@
+digraph Architecture {
+  graph [rankdir=LR, bgcolor=transparent, pad=0.12, nodesep=0.32, ranksep=0.34,
+         fontname="DejaVu Sans", fontsize=11, color="#8a98a4"];
+  node [shape=box, style="rounded,filled", fillcolor="#f1f4f6", color="#546474",
+        fontname="DejaVu Sans", fontsize=11, fontcolor="#182836", margin="0.13,0.11"];
+  edge [color="#546474", fontcolor="#263846", fontname="DejaVu Sans", fontsize=10,
+        arrowsize=0.65];
+  client [label=<<B>Navigateur</B><BR/><FONT POINT-SIZE="10">Interface React</FONT>>];
+  subgraph cluster_azure {
+    label="Microsoft Azure";
+    labeljust=l;
+    style=rounded;
+    margin=11;
+    app [label=<<B>App Service Linux · F1</B><BR/><FONT POINT-SIZE="10">Flask · interface et API</FONT>>, fillcolor="#e5edf3"];
+    sql [shape=cylinder, label=<<B>Azure SQL Database</B><BR/><FONT POINT-SIZE="10">Données persistantes</FONT>>, fillcolor="#e5edf3"];
+    app -> sql [label="ODBC / TLS", dir=both];
+  }
+  client -> app [label="HTTPS", dir=both];
+}

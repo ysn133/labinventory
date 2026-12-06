@@ -1,0 +1,228 @@
+{
+  "equipment": [
+    {
+      "id": "EQ-2025-001",
+      "name": "Microscope optique Leica DM500",
+      "category": "Microscopie",
+      "location": "Laboratoire A · Paillasse 03",
+      "acquisitionDate": "2023-09-12",
+      "status": "Disponible",
+      "description": "Microscope optique binoculaire haute résolution destiné aux travaux pratiques et à l’observation d’échantillons biologiques.",
+      "icon": "microscope"
+    },
+    {
+      "id": "EQ-2025-002",
+      "name": "Centrifugeuse Eppendorf 5425",
+      "category": "Préparation",
+      "location": "Laboratoire B · Zone froide",
+      "acquisitionDate": "2024-01-18",
+      "status": "En utilisation",
+      "description": "Centrifugeuse compacte à grande vitesse pour tubes de laboratoire.",
+      "icon": "flask"
+    },
+    {
+      "id": "EQ-2025-003",
+      "name": "Spectrophotomètre UV-Vis",
+      "category": "Analyse",
+      "location": "Laboratoire A · Salle analyse",
+      "acquisitionDate": "2022-11-04",
+      "status": "En maintenance",
+      "description": "Spectrophotomètre UV-visible double faisceau pour analyses quantitatives, cinétiques et spectrales de haute précision.",
+      "icon": "scan",
+      "image": "/images/spectrophotometre.png"
+    },
+    {
+      "id": "EQ-2025-004",
+      "name": "Balance analytique Sartorius",
+      "category": "Mesure",
+      "location": "Laboratoire C · Paillasse 01",
+      "acquisitionDate": "2024-03-26",
+      "status": "Disponible",
+      "description": "Balance analytique de précision 0,1 mg avec protection anti-courants d’air.",
+      "icon": "scale"
+    },
+    {
+      "id": "EQ-2025-005",
+      "name": "Station de travail Dell Precision",
+      "category": "Informatique",
+      "location": "Salle informatique · Poste 06",
+      "acquisitionDate": "2023-06-15",
+      "status": "Disponible",
+      "description": "Station de calcul scientifique pour l’analyse et la modélisation de données.",
+      "icon": "monitor"
+    },
+    {
+      "id": "EQ-2025-006",
+      "name": "pH-mètre SevenCompact",
+      "category": "Chimie",
+      "location": "Laboratoire B · Paillasse 07",
+      "acquisitionDate": "2022-02-09",
+      "status": "Hors service",
+      "description": "Appareil de mesure électrochimique de précision.",
+      "icon": "beaker"
+    },
+    {
+      "id": "EQ-2025-007",
+      "name": "Microscope électronique Phenom",
+      "category": "Microscopie",
+      "location": "Salle blanche · Zone 02",
+      "acquisitionDate": "2024-10-02",
+      "status": "En utilisation",
+      "description": "Microscope électronique de paillasse pour l’imagerie haute résolution.",
+      "icon": "microscope"
+    },
+    {
+      "id": "EQ-2025-008",
+      "name": "Agitateur magnétique chauffant",
+      "category": "Préparation",
+      "location": "Laboratoire C · Paillasse 04",
+      "acquisitionDate": "2023-12-11",
+      "status": "Disponible",
+      "description": "Agitateur chauffant numérique avec contrôle de température.",
+      "icon": "flask"
+    },
+    {
+      "id": "EQ-2025-009",
+      "name": "Chromatographe HPLC",
+      "category": "Analyse",
+      "location": "Laboratoire A · Salle analyse",
+      "acquisitionDate": "2021-08-19",
+      "status": "En maintenance",
+      "description": "Système de chromatographie liquide haute performance.",
+      "icon": "scan"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-1",
+      "name": "Microscopie",
+      "icon": "microscope",
+      "color": "indigo",
+      "description": "Observation et imagerie des échantillons"
+    },
+    {
+      "id": "cat-2",
+      "name": "Analyse",
+      "icon": "scan",
+      "color": "blue",
+      "description": "Analyse instrumentale et caractérisation"
+    },
+    {
+      "id": "cat-3",
+      "name": "Informatique",
+      "icon": "monitor",
+      "color": "violet",
+      "description": "Calcul, stockage et traitement des données"
+    },
+    {
+      "id": "cat-4",
+      "name": "Mesure",
+      "icon": "scale",
+      "color": "emerald",
+      "description": "Pesée et mesure de précision"
+    },
+    {
+      "id": "cat-5",
+      "name": "Chimie",
+      "icon": "beaker",
+      "color": "amber",
+      "description": "Équipements d’analyse chimique"
+    },
+    {
+      "id": "cat-6",
+      "name": "Préparation",
+      "icon": "flask",
+      "color": "cyan",
+      "description": "Préparation et conditionnement d’échantillons"
+    }
+  ],
+  "maintenance": [
+    {
+      "id": "MNT-1032",
+      "equipmentId": "EQ-2025-003",
+      "equipmentName": "Spectrophotomètre UV-Vis",
+      "type": "Maintenance corrective",
+      "description": "Remplacement de la lampe deutérium et recalibrage complet.",
+      "scheduledDate": "2025-03-14",
+      "technician": "Dr. Marc Leroy",
+      "status": "En cours"
+    },
+    {
+      "id": "MNT-1033",
+      "equipmentId": "EQ-2025-009",
+      "equipmentName": "Chromatographe HPLC",
+      "type": "Maintenance préventive",
+      "description": "Contrôle du circuit fluidique et remplacement des joints.",
+      "scheduledDate": "2025-03-18",
+      "technician": "Sophie Bernard",
+      "status": "Planifiée"
+    },
+    {
+      "id": "MNT-1030",
+      "equipmentId": "EQ-2025-004",
+      "equipmentName": "Balance analytique Sartorius",
+      "type": "Étalonnage annuel",
+      "description": "Étalonnage métrologique et contrôle des masses.",
+      "scheduledDate": "2025-02-28",
+      "technician": "QualiLab Services",
+      "status": "Terminée"
+    },
+    {
+      "id": "MNT-1029",
+      "equipmentId": "EQ-2025-001",
+      "equipmentName": "Microscope optique Leica DM500",
+      "type": "Entretien préventif",
+      "description": "Nettoyage des optiques et réglage de l’éclairage.",
+      "scheduledDate": "2025-02-18",
+      "technician": "Dr. Marc Leroy",
+      "status": "Terminée"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1",
+      "type": "Maintenance",
+      "title": "Maintenance démarrée",
+      "description": "Spectrophotomètre UV-Vis · MNT-1032",
+      "date": "2025-03-14",
+      "time": "09:42",
+      "equipmentId": "EQ-2025-003"
+    },
+    {
+      "id": "act-2",
+      "type": "Statut",
+      "title": "Statut mis à jour",
+      "description": "Centrifugeuse Eppendorf passée à « En utilisation »",
+      "date": "2025-03-14",
+      "time": "08:16",
+      "equipmentId": "EQ-2025-002"
+    },
+    {
+      "id": "act-3",
+      "type": "Ajout",
+      "title": "Nouvel équipement ajouté",
+      "description": "Microscope électronique Phenom · EQ-2025-007",
+      "date": "2025-03-13",
+      "time": "16:08",
+      "equipmentId": "EQ-2025-007"
+    },
+    {
+      "id": "act-4",
+      "type": "Modification",
+      "title": "Fiche équipement modifiée",
+      "description": "Localisation de la Balance analytique mise à jour",
+      "date": "2025-03-12",
+      "time": "11:34",
+      "equipmentId": "EQ-2025-004"
+    },
+    {
+      "id": "act-5",
+      "type": "Maintenance",
+      "title": "Maintenance terminée",
+      "description": "Étalonnage annuel de la Balance analytique",
+      "date": "2025-02-28",
+      "time": "15:20",
+      "equipmentId": "EQ-2025-004"
+    }
+  ]
+}
